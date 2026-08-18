@@ -1,6 +1,0 @@
-fastapi
-uvicorn
-python-multipart
-kindwise-api-client
-python-dotenv
-Pillow
