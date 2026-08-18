@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analysis Result - Plant Disease Detector</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .result-container {
+      background: white;
+      border-radius: 24px;
+      padding: 35px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.12);
+      text-align: center;
+    }
+
+    h1 {
+      color: #2e7d32;
+      margin-bottom: 20px;
+    }
+
+    .result-img {
+      width: 100%;
+      max-height: 320px;
+      object-fit: cover;
+      border-radius: 16px;
+      margin-bottom: 25px;
+    }
+
+    .healthy {
+      color: #2e7d32;
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .not-plant {
+      color: #c62828;
+      font-size: 20px;
+      font-weight: 600;
+      margin: 20px 0;
+    }
+
+    .disease-card {
+      background: #f1f8e9;
+      padding: 18px;
+      border-radius: 14px;
+      margin-bottom: 15px;
+      border-left: 6px solid #66bb6a;
+      text-align: left;
+    }
+
+    .disease-card strong {
+      font-size: 18px;
+      color: #1b5e20;
+    }
+
+    .confidence {
+      color: #555;
+      margin: 6px 0 10px 0;
+      font-size: 14px;
+    }
+
+    .back-btn {
+      margin-top: 30px;
+      background: #555;
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 50px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .back-btn:hover {
+      background: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="result-container">
+    <h1>Analysis Result</h1>
+    
+    <img id="result-img" class="result-img" alt="Analyzed image">
+    
+    <div id="result-content"></div>
+
+    <button class="back-btn" onclick="window.location.href='index.html'">
+      ← Analyze Another Photo
+    </button>
+  </div>
+
+  <script>
+    const result = JSON.parse(localStorage.getItem('analysisResult') || '{}');
+    const imageSrc = localStorage.getItem('analyzedImage');
+
+    // Show the analyzed image
+    document.getElementById('result-img').src = imageSrc || '';
+
+    let html = '';
+
+    // Case 1: Not a plant
+    if (result.is_plant === false) {
+      html = `
+        <div class="not-plant">❌ This is not a plant image</div>
+        <p style="color:#555; line-height:1.5">
+          ${result.message || "Please upload a clear photo of a plant leaf."}
+        </p>
+      `;
+    } 
+    // Case 2: It is a plant
+    else {
+      // Healthy
+      if (result.is_healthy && result.is_healthy.binary === true) {
+        html += `<div class="healthy">✅ Plant looks healthy</div>`;
+      }
+
+      // Diseases found
+      if (result.diseases && result.diseases.length > 0) {
+        html += `<h3 style="margin-bottom:15px; color:#333">Detected Issues:</h3>`;
+        
+        result.diseases.forEach(d => {
+          html += `
+            <div class="disease-card">
+              <strong>${d.name}</strong>
+              <div class="confidence">Confidence: ${d.confidence}%</div>
+              ${d.details && d.details.description ? `<p>${d.details.description}</p>` : ''}
+              ${d.details && d.details.treatment ? 
+                `<p style="margin-top:8px"><b>Treatment:</b> ${JSON.stringify(d.details.treatment)}</p>` 
+                : ''}
+            </div>
+          `;
+        });
+      } else {
+        html += `<p style="color:#555">No clear disease detected.</p>`;
+      }
+    }
+
+    document.getElementById('result-content').innerHTML = html;
+  </script>
+</body>
+</html>
