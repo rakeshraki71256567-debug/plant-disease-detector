@@ -59,6 +59,16 @@ fileInput.addEventListener('change', (e) => {
   }
 });
 
+// Helper function to read file as Base64 for localStorage persistence
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = (error) => reject(error);
+  });
+}
+
 // Analyze Button → Go to Results Page
 analyzeBtn.addEventListener('click', async () => {
   if (!selectedFile) return alert("Please take or upload a photo first");
@@ -70,6 +80,7 @@ analyzeBtn.addEventListener('click', async () => {
   formData.append('file', selectedFile);
 
   try {
+    // 1. Send request to hosted Render API
     const response = await fetch('https://plant-disease-detector-62l1.onrender.com/analyze', {
       method: 'POST',
       body: formData
@@ -79,11 +90,14 @@ analyzeBtn.addEventListener('click', async () => {
 
     if (!response.ok) throw new Error(data.detail || "Analysis failed");
 
-    // Save result and image to localStorage
-    localStorage.setItem('analysisResult', JSON.stringify(data));
-    localStorage.setItem('analyzedImage', previewImg.src);
+    // 2. Convert file to Base64 so result.html can render it across page redirection
+    const base64Image = await fileToBase64(selectedFile);
 
-    // Open new results page
+    // 3. Save result and base64 image to localStorage
+    localStorage.setItem('analysisResult', JSON.stringify(data));
+    localStorage.setItem('analyzedImage', base64Image);
+
+    // 4. Navigate to results page
     window.location.href = 'result.html';
 
   } catch (err) {
